@@ -1,0 +1,80 @@
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>Antek TECH Art (CC-BY-SA 4.0)</title>
+    <style>
+      body {
+        font-family: Monospace;
+        color: #66ffff;
+        background-color: #0a0a0a;
+        text-align: center;
+      }
+      .red {
+        color: #ffffff;
+        background-color: #ff0000;
+        border-top: 2px groove #000000;
+        border-radius: 25px;
+      }
+      hr {
+        border: 1px dotted #33ffff;
+      }
+      .art {
+        border: 1px dotted #33ffff;
+      }
+      button {
+        font-family: Monospace;
+        color: #33ffff;
+        background-color: #000000;
+        border: 2px dotted #33ffff;
+        height: 30px;
+        width: 100px;
+      }
+      button:hover {
+        font-family: Monospace;
+        color: #33ccff;
+        background-color: #99ffff;
+        border: 2px dotted #33ccff;
+        height: 30px;
+        width: 100px;
+      }
+      .red {
+        font-family: Monospace;
+        color: #ffffff;
+        background-color: #ff0000;
+        border: 2px dotted #990000;
+      }
+      nav {
+        text-align: center;
+      }
+      .gug {
+        font-size: 0px;
+      }
+      .lic {
+        width: 20%;
+      }
+    </style>
+  <body>
+
+    <!--
+      <section class="red">  <h3 ></h3>
+        <p ></p>
+        <br></section>-->
+    <header>
+      <script src="https://keepandroidopen.org/banner.js"></script>
+      <div style="display: flex; align-items: center;  gap: 10px;"> <img src="https://archive.org/download/logoooos_202612/logoooos.png">
+        <h1 style="margin-left: 50px;">ART</h1>
+        <button>Main page</button>
+      </div>
+      <hr><br>
+    </header>
+    <section>
+      <article class="art">
+        <h2>Tapeta CachcyOS</h2>
+        <img src="https://archive.org/download/tapeta/tapeta.png" style="width: 100%;">
+        <img src="https://makerworld.bblmw.com/makerworld/static/creativecommons/by-sa.png" class="lic">
+        <br><a href="https://archive.org/download/tapeta/tapeta.png" download="tapeta.png" onclick="event.preventDefault(); fetch(this.href).then(r=>r.blob()).then(b=>{let u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='tapeta.png';a.click();URL.revokeObjectURL(u)}).catch(()=>window.open(this.href,'_blank'))"><button>DOWNLOAD</button>
+      </article>
+    </section>
+  </body>
+  </head>
+</html>

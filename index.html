@@ -1,58 +1,81 @@
 <html>
   <head>
     <meta charset="UTF-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
     <style>
       body {
-        font-family: monospace;
-        color: #3333ff;
-        background-color: #66ffff;
+        font-family: 'VT323';
+        background-color: #AAAAAA;
+        color: #0000ff;
       }
       header {
-        font-family: monospace;
         color: #66ffff;
-        background-color: #3333ff;
+        background-color: #0000ff;
         margin: -8px;
-        padding: 8px;
+        margin-top: -24px;
+        margin-bottom: -33px;
       }
       hr {
-        border: 3px solid #cccccc;
+        border: 2px dashed #0000ff;
       }
       button {
-        font-family: monospace;
-        color: #66ffff;
-        background-color: #3333ff;
+        font-family: 'VT323';
+        color: #AAAAAA;
+        background-color: #0000ff;
         margin: -5px;
         padding: 8px;
-        border: 1px solid #66ffff;
+        border: 0px solid owo;
+        font-size: 20px;
       }
       button:active {
-        font-family: monospace;
+        font-family: 'VT323';
         color: #33ffff;
-        background-color: #330099;
+        background-color: #AAAAAA;
         margin: -5px;
         padding: 8px;
-        border: 1px solid #66ffff;
+        font-size: 20px;
       }
       .act {
-        font-family: monospace;
-        color: #33ffff;
-        background-color: #330099;
+        font-family: 'VT323';
+        color: #0000ff;
+        background-color: #AAAAAA;
         margin: -5px;
         padding: 8px;
-        border: 1px solid #66ffff;
+        border-left: 2px solid #000000;
+        border-top: 2px solid #000000;
+        border-bottom: 2px solid #c0c0c0;
+        font-size: 20px;
+      }
+      .act:active {
+        font-family: 'VT323';
+        color: #0000ff;
+        background-color: #AAAAAA;
+        margin: -5px;
+        padding: 8px;
+        border-top: 2px solid #000000;
+        border-top: 2px solid #000000;
+        font-size: 20px;
       }
       img {
+        border: 3px solid #0000ff;
         width: 80%;
+        margin: -5px;
+      }
+      a {
+        color: #000000;
+      }
+      .red {
+        color: #ffffff;
+        background-color: #ff0000;
+        margin: -7px;
       }
     </style>
   </head>
   <body>
-    <header> <pre id="ascii-logo" style="margin: 0; padding: 0; font-family: monospace; font-size: 12px; line-height: 1.0; white-space: pre;"></pre>
-      <script>
-        fetch('https://antektech.github.io/poqxOS/ascii.txt')
-          .then(res => res.text())
-          .then(text => document.getElementById('ascii-logo').textContent = text);
-      </script>
+    <header>
+      <h1>AntekTECH setup utility</h1>
     </header><br>
     <nav>
       <a target="_blank"> <button class="act">Main</button></a><a target="_blank"> <button onclick="alert('Ozdoba')">Advanced</button></a><a target="_blank"> <button onclick="alert('Ozdoba')">Security</button></a><a target="_blank" href="https://antektech.github.io/poqxOS/Art/"> <button>Art</button></a><a target="_blank"> <button onclick="window.close()">Exit</button></a>
@@ -61,11 +84,13 @@
       <article class="art">
         <h3>INFO: Nowa seria na yt!</h3>
         <p>przygody AntkaTECH w Casualties Unknown</p>
-        <a target="_blank" href="https://m.youtube.com/@anttech-z5m"> <button>Sru na Youtube </button></a>
-      </article>
-      <hr>
+        <a target="_blank" href="https://m.youtube.com/@anttech-z5m">
+          <p>Sru na YouTube</p>
+        </a>
+      </article><br>
+      <hr><br>
       <article class="art">
-        <h2>Piękne 🥹🥹🥹</h2>
+        <h2>Piękne</h2>
         <a target="_blank" href="https://github.com/antektech/poqxOS/blob/main/Screenshot_2026-12-28-16-28-22-44_50ef9f5a0f3fc24b6f0ffc8843167fe4.jpg?raw=true"> <img src="https://github.com/antektech/poqxOS/blob/main/Screenshot_2026-12-28-16-28-22-44_50ef9f5a0f3fc24b6f0ffc8843167fe4.jpg?raw=true" style="width: 100px;">
         </a>
       </article>
@@ -107,6 +132,7 @@
         <h2>Narazie się wstrzymuje bo silnik działał w 10fps spróbujemy w innym</h2>
         <p>12/13.12.26 </p>
       </article><br>
+      <hr><br>
       <article class="art">
         <h2>Stop cyny i kleju</h2>
         <h3>Do wykonania takiego stopu sa potrzebne:</h3>
@@ -125,24 +151,28 @@
         <p>3. Stop wszystko lutownicą</p>
         <span >28.11.26</span>
       </article><br>
+      <hr><br>
       <article class="art">
         <h2>Dzisiaj oficjalnie potwierdzono że Linux nie wymaga prądu</h2>
         <a target="_blank" href="https://raw.githubusercontent.com/antek-tech/antek-tech/refs/heads/main/IMG20261123205200.jpg"> <img src="https://raw.githubusercontent.com/antek-tech/antek-tech/refs/heads/main/IMG20261123205200.jpg">
         </a><a target="_blank" href="https://raw.githubusercontent.com/antek-tech/antek-tech/refs/heads/main/IMG20261123205208.jpg"> <img src="https://raw.githubusercontent.com/antek-tech/antek-tech/refs/heads/main/IMG20261123205208.jpg">
         </a><span >23.11.26</span>
       </article><br>
+      <hr><br>
       <article class="art">
         <h2>Kaucja Clicker oficjalnie wyszła z wersji beta</h2>
         <a target="_blank" href="https://itch.io/e/46257702/antektech-published-kaucja-clicker">
           <p>Zagraj już teraz</p>
         </a><span >20.11.26</span>
       </article><br>
+      <hr><br>
       <article class="art">
         <h2>Uwaga! Gra platx została usunięta na rzecz kaucja clicker </h2>
         <p>Gra już dostępna na itch io</p>
         <span >12.11.26</span>
       </article>
     </section><br>
+    <hr><br>
     <footer> <img src="https://archive.org/download/logoooos_202612/logoooos.png" style="width: 50%;">
       <div style="display: flex; gap: 16px"> <a target="_blank" href="https://tiktok.com/@antek_tech">
           <p>TikTok ‌‍‎‏</p>
@@ -156,4 +186,3 @@
     </footer><br><br>
   </body>
 </html>
-<h1 style="margin-top: 0px; font-size: 20px;">AntekTECH Setup Unity</h1>

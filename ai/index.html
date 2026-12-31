@@ -7,10 +7,14 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
+    html, body {
+      height: 100%;
       background: #000000;
       color: #ffffff;
       font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -46,8 +50,8 @@
       color: #66ffff;
       border: 1px solid rgba(102, 255, 255, 0.4);
       border-radius: 10px;
-      padding: 6px 11px;
-      font-size: 1.1rem;
+      padding: 6px 12px;
+      font-size: 1.15rem;
       cursor: pointer;
     }
 
@@ -76,7 +80,9 @@
 
     #sidebar {
       position: fixed;
-      top: 0; left: 0; bottom: 0;
+      top: 0;
+      left: 0;
+      bottom: 0;
       width: 270px;
       max-width: 82vw;
       background: #0c0c12;
@@ -165,10 +171,6 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .chat-del:hover {
-      background: #2a1010;
-      border-color: #ff6b6b;
-    }
 
     .sb-box {
       background: #14141d;
@@ -185,6 +187,7 @@
       margin-top: 6px;
       overflow: hidden;
     }
+
     .bar-fill {
       height: 100%;
       width: 0%;
@@ -273,7 +276,7 @@
       line-height: 1.45;
       white-space: pre-wrap;
       word-wrap: break-word;
-      color: #ffffff !important;
+      color: #ffffff;
     }
 
     .user {
@@ -286,14 +289,13 @@
       align-self: flex-start;
       background: #101820;
       border: 1px solid rgba(102, 255, 255, 0.35);
-      box-shadow: 0 0 12px rgba(198, 3, 252, 0.15);
     }
 
     .err {
       align-self: flex-start;
       background: #2a1010;
       border: 1px solid #ff5555;
-      color: #ff8888 !important;
+      color: #ff8888;
     }
 
     form#form {
@@ -307,10 +309,9 @@
       padding: 1.5px;
       border-radius: 16px;
       background: linear-gradient(135deg, #66ffff, #c603fc);
-      box-shadow: 0 0 15px rgba(102, 255, 255, 0.25), 0 0 25px rgba(198, 3, 252, 0.2);
     }
 
-    input {
+    #prompt {
       width: 100%;
       background: #08080c;
       color: #ffffff;
@@ -358,7 +359,10 @@
       gap: 12px;
     }
 
-    .auth-card h2 { font-size: 1.3rem; text-align: center; }
+    .auth-card h2 {
+      font-size: 1.3rem;
+      text-align: center;
+    }
 
     .auth-input {
       background: #08080c;
@@ -398,6 +402,7 @@
 <body>
 
   <div id="overlay"></div>
+
   <aside id="sidebar">
     <div class="sb-top">
       <strong class="grad-text">AntekTECH AI</strong>
@@ -426,8 +431,8 @@
   <div id="auth-modal">
     <div class="auth-card">
       <h2 id="auth-title" class="grad-text">Logowanie</h2>
-      <input id="auth-user" class="auth-input" type="text" placeholder="Nick (min. 3 znaki)" autocomplete="username" />
-      <input id="auth-pass" class="auth-input" type="password" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password" />
+      <input id="auth-user" class="auth-input" type="text" placeholder="Nick (min. 3 znaki)" autocomplete="username">
+      <input id="auth-pass" class="auth-input" type="password" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password">
       <div id="auth-err"></div>
       <button id="auth-submit" class="auth-btn" type="button">Zaloguj się</button>
       <div id="auth-toggle" class="auth-switch">Nie masz konta? Zarejestruj się</div>
@@ -450,288 +455,299 @@
 
   <form id="form">
     <div class="input-wrap">
-      <input id="prompt" type="text" placeholder="Napisz coś..." autocomplete="off" required />
+      <input id="prompt" type="text" placeholder="Napisz coś..." autocomplete="off" required>
     </div>
     <button id="send" type="submit">WYŚLIJ</button>
   </form>
 
   <script>
-    const API_BASE = "https://beton.tech2137-a.workers.dev";
+    (function () {
+      "use strict";
 
-    const sidebar = document.getElementById("sidebar");
-    const overlay = document.getElementById("overlay");
-    const menuBtn = document.getElementById("menu-btn");
-    const closeBtn = document.getElementById("close-btn");
-    const newChatBtn = document.getElementById("new-chat");
-    const logoutBtn = document.getElementById("logout-btn");
-    const chatList = document.getElementById("chat-list");
-    const limitTxt = document.getElementById("limit-txt");
-    const limitBar = document.getElementById("limit-bar");
-    const accName = document.getElementById("acc-name");
-    const roleBadge = document.getElementById("role-badge");
-    const chat = document.getElementById("chat");
-    const welcome = document.getElementById("welcome");
-    const tw = document.getElementById("tw");
-    const form = document.getElementById("form");
-    const input = document.getElementById("prompt");
-    const sendBtn = document.getElementById("send");
+      var API_BASE = "https://beton.tech2137-a.workers.dev";
+      var TOKEN_KEY = "antek_token";
 
-    const authModal = document.getElementById("auth-modal");
-    const authTitle = document.getElementById("auth-title");
-    const authUser = document.getElementById("auth-user");
-    const authPass = document.getElementById("auth-pass");
-    const authErr = document.getElementById("auth-err");
-    const authSubmit = document.getElementById("auth-submit");
-    const authToggle = document.getElementById("auth-toggle");
+      var el = {
+        sidebar: document.getElementById("sidebar"),
+        overlay: document.getElementById("overlay"),
+        menuBtn: document.getElementById("menu-btn"),
+        closeBtn: document.getElementById("close-btn"),
+        newChat: document.getElementById("new-chat"),
+        logoutBtn: document.getElementById("logout-btn"),
+        chatList: document.getElementById("chat-list"),
+        limitTxt: document.getElementById("limit-txt"),
+        limitBar: document.getElementById("limit-bar"),
+        accName: document.getElementById("acc-name"),
+        roleBadge: document.getElementById("role-badge"),
+        chat: document.getElementById("chat"),
+        welcome: document.getElementById("welcome"),
+        tw: document.getElementById("tw"),
+        form: document.getElementById("form"),
+        prompt: document.getElementById("prompt"),
+        send: document.getElementById("send"),
+        authModal: document.getElementById("auth-modal"),
+        authTitle: document.getElementById("auth-title"),
+        authUser: document.getElementById("auth-user"),
+        authPass: document.getElementById("auth-pass"),
+        authErr: document.getElementById("auth-err"),
+        authSubmit: document.getElementById("auth-submit"),
+        authToggle: document.getElementById("auth-toggle")
+      };
 
-    let isRegisterMode = false;
-    let token = localStorage.getItem("antek_token") || "";
-    let userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
-    let chats = [];
-    let activeId = null;
+      var state = {
+        token: "",
+        isRegister: false,
+        user: { username: "Gość", role: "user", used: 0, limit: 20 },
+        chats: [],
+        activeId: null
+      };
 
-    function openMenu(open) {
-      sidebar.classList.toggle("open", open);
-      overlay.classList.toggle("open", open);
-    }
-
-    menuBtn.addEventListener("click", () => openMenu(true));
-    closeBtn.addEventListener("click", () => openMenu(false));
-    overlay.addEventListener("click", () => openMenu(false));
-
-    newChatBtn.addEventListener("click", () => {
-      activeId = null;
-      renderAll();
-      openMenu(false);
-    });
-
-    logoutBtn.addEventListener("click", () => {
-      token = "";
-      localStorage.removeItem("antek_token");
-      userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
-      chats = [];
-      activeId = null;
-      openMenu(false);
-      authModal.classList.add("open");
-      renderAll();
-    });
-
-    authToggle.addEventListener("click", () => {
-      isRegisterMode = !isRegisterMode;
-      authTitle.textContent = isRegisterMode ? "Rejestracja" : "Logowanie";
-      authSubmit.textContent = isRegisterMode ? "Zarejestruj się" : "Zaloguj się";
-      authToggle.textContent = isRegisterMode ? "Masz już konto? Zaloguj się" : "Nie masz konta? Zarejestruj się";
-      authErr.textContent = "";
-    });
-
-    authSubmit.addEventListener("click", async () => {
-      const username = authUser.value.trim();
-      const password = authPass.value.trim();
-      authErr.textContent = "";
-      if (username.length < 3 || password.length < 4) {
-        authErr.textContent = "Nick min. 3 znaki, hasło min. 4 znaki";
-        return;
-      }
-      const endpoint = isRegisterMode ? "/register" : "/login";
       try {
-        const res = await fetch(API_BASE + endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ username, password })
+        state.token = localStorage.getItem(TOKEN_KEY) || "";
+      } catch (e) {
+        state.token = "";
+      }
+
+      function saveToken(val) {
+        state.token = val || "";
+        try {
+          if (state.token) {
+            localStorage.setItem(TOKEN_KEY, state.token);
+          } else {
+            localStorage.removeItem(TOKEN_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function setMenu(open) {
+        el.sidebar.classList.toggle("open", open);
+        el.overlay.classList.toggle("open", open);
+      }
+
+      function showAuth(open) {
+        el.authModal.classList.toggle("open", open);
+      }
+
+      function render() {
+        el.accName.textContent = state.user.username || "Gość";
+        el.roleBadge.textContent = state.user.role || "user";
+
+        if (state.user.role === "owner" || state.user.role === "multios_plus") {
+          el.accName.classList.add("grad-text");
+          el.roleBadge.classList.add("grad-text");
+        } else {
+          el.accName.classList.remove("grad-text");
+          el.roleBadge.classList.remove("grad-text");
+        }
+
+        var used = Number(state.user.used) || 0;
+        var limit = Number(state.user.limit) || 20;
+        if (state.user.role === "owner") {
+          el.limitTxt.textContent = used + " / ∞";
+          el.limitBar.style.width = "100%";
+        } else {
+          el.limitTxt.textContent = used + " / " + limit;
+          el.limitBar.style.width = Math.min(100, (used / limit) * 100) + "%";
+        }
+
+        el.chatList.innerHTML = "";
+        state.chats.forEach(function (c) {
+          var row = document.createElement("div");
+          row.className = "chat-row";
+
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chat-item" + (c.id === state.activeId ? " active" : "");
+          btn.textContent = c.title || "Czat";
+          btn.onclick = function () {
+            state.activeId = c.id;
+            render();
+            setMenu(false);
+          };
+
+          var del = document.createElement("button");
+          del.type = "button";
+          del.className = "chat-del";
+          del.textContent = "✕";
+          del.onclick = function (e) {
+            e.stopPropagation();
+            deleteChat(c.id);
+          };
+
+          row.appendChild(btn);
+          row.appendChild(del);
+          el.chatList.appendChild(row);
         });
-        const data = await res.json();
-        if (!res.ok) {
-          authErr.textContent = data.error || "Błąd logowania";
+
+        el.chat.innerHTML = "";
+        var active = null;
+        for (var i = 0; i < state.chats.length; i++) {
+          if (state.chats[i].id === state.activeId) {
+            active = state.chats[i];
+            break;
+          }
+        }
+
+        if (!active || !Array.isArray(active.msgs) || active.msgs.length === 0) {
+          el.welcome.style.display = "flex";
+        } else {
+          el.welcome.style.display = "none";
+          active.msgs.forEach(function (m) {
+            var d = document.createElement("div");
+            d.className = "msg " + (m.role || "ai");
+            d.textContent = m.text || "";
+            el.chat.appendChild(d);
+          });
+          el.chat.scrollTop = el.chat.scrollHeight;
+        }
+      }
+
+      async function deleteChat(chatId) {
+        if (!state.token) return;
+        try {
+          var res = await fetch(API_BASE + "/chats/" + encodeURIComponent(chatId), {
+            method: "DELETE",
+            headers: { "Authorization": "Bearer " + state.token }
+          });
+          if (!res.ok) return;
+          state.chats = state.chats.filter(function (c) { return c.id !== chatId; });
+          if (state.activeId === chatId) {
+            state.activeId = state.chats.length > 0 ? state.chats[0].id : null;
+          }
+          render();
+        } catch (e) {}
+      }
+
+      async function checkSession() {
+        if (!state.token) {
+          showAuth(true);
           return;
         }
-        token = data.token;
-        localStorage.setItem("antek_token", token);
-        userInfo = {
-          username: data.username,
-          role: data.role || "user",
-          used: data.used || 0,
-          limit: data.limit || 20
-        };
-        chats = Array.isArray(data.chats) ? data.chats : [];
-        activeId = chats.length > 0 ? chats[0].id : null;
-        authModal.classList.remove("open");
-        authPass.value = "";
-        renderAll();
-      } catch (e) {
-        authErr.textContent = "Błąd połączenia z serwerem";
-      }
-    });
-
-    async function deleteChat(chatId) {
-      if (!token) return;
-      try {
-        const res = await fetch(API_BASE + "/chats/" + encodeURIComponent(chatId), {
-          method: "DELETE",
-          headers: { "Authorization": "Bearer " + token }
-        });
-        if (!res.ok) return;
-        chats = chats.filter(c => c.id !== chatId);
-        if (activeId === chatId) {
-          activeId = chats.length > 0 ? chats[0].id : null;
+        try {
+          var res = await fetch(API_BASE + "/me", {
+            headers: { "Authorization": "Bearer " + state.token }
+          });
+          if (!res.ok) {
+            saveToken("");
+            state.chats = [];
+            state.activeId = null;
+            showAuth(true);
+            render();
+            return;
+          }
+          var data = await res.json();
+          state.user = {
+            username: data.username || "Gość",
+            role: data.role || "user",
+            used: data.used || 0,
+            limit: data.limit || 20
+          };
+          state.chats = Array.isArray(data.chats) ? data.chats : [];
+          state.activeId = state.chats.length > 0 ? state.chats[0].id : null;
+          showAuth(false);
+          render();
+        } catch (e) {
+          showAuth(true);
         }
-        renderAll();
-      } catch (e) {
-        console.log("Błąd usuwania czatu:", e);
       }
-    }
 
-    async function checkSession() {
-      if (!token) {
-        authModal.classList.add("open");
-        return;
-      }
-      try {
-        const res = await fetch(API_BASE + "/me", {
-          headers: { "Authorization": "Bearer " + token }
-        });
-        if (!res.ok) {
-          token = "";
-          localStorage.removeItem("antek_token");
-          chats = [];
-          activeId = null;
-          authModal.classList.add("open");
-          renderAll();
+      el.menuBtn.onclick = function () { setMenu(true); };
+      el.closeBtn.onclick = function () { setMenu(false); };
+      el.overlay.onclick = function () { setMenu(false); };
+
+      el.newChat.onclick = function () {
+        state.activeId = null;
+        render();
+        setMenu(false);
+      };
+
+      el.logoutBtn.onclick = function () {
+        saveToken("");
+        state.user = { username: "Gość", role: "user", used: 0, limit: 20 };
+        state.chats = [];
+        state.activeId = null;
+        setMenu(false);
+        showAuth(true);
+        render();
+      };
+
+      el.authToggle.onclick = function () {
+        state.isRegister = !state.isRegister;
+        el.authTitle.textContent = state.isRegister ? "Rejestracja" : "Logowanie";
+        el.authSubmit.textContent = state.isRegister ? "Zarejestruj się" : "Zaloguj się";
+        el.authToggle.textContent = state.isRegister ? "Masz już konto? Zaloguj się" : "Nie masz konta? Zarejestruj się";
+        el.authErr.textContent = "";
+      };
+
+      el.authSubmit.onclick = async function () {
+        var username = el.authUser.value.trim();
+        var password = el.authPass.value.trim();
+        el.authErr.textContent = "";
+
+        if (username.length < 3 || password.length < 4) {
+          el.authErr.textContent = "Nick min. 3 znaki, hasło min. 4 znaki";
           return;
         }
-        const data = await res.json();
-        userInfo = {
-          username: data.username,
-          role: data.role || "user",
-          used: data.used || 0,
-          limit: data.limit || 20
-        };
-        chats = Array.isArray(data.chats) ? data.chats : [];
-        activeId = chats.length > 0 ? chats[0].id : null;
-        renderAll();
-      } catch (e) {
-        console.log("Nie udało się sprawdzić sesji:", e);
-      }
-    }
 
-    function renderAll() {
-      accName.textContent = userInfo.username;
-      roleBadge.textContent = userInfo.role;
+        var endpoint = state.isRegister ? "/register" : "/login";
+        el.authSubmit.disabled = true;
 
-      if (userInfo.role === "owner" || userInfo.role === "multios_plus") {
-        accName.classList.add("grad-text");
-        roleBadge.classList.add("grad-text");
-      } else {
-        accName.classList.remove("grad-text");
-        roleBadge.classList.remove("grad-text");
-      }
+        try {
+          var res = await fetch(API_BASE + endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: username, password: password })
+          });
+          var data = await res.json();
+          if (!res.ok) {
+            el.authErr.textContent = data.error || "Błąd logowania";
+            return;
+          }
+          saveToken(data.token || "");
+          state.user = {
+            username: data.username || username,
+            role: data.role || "user",
+            used: data.used || 0,
+            limit: data.limit || 20
+          };
+          state.chats = Array.isArray(data.chats) ? data.chats : [];
+          state.activeId = state.chats.length > 0 ? state.chats[0].id : null;
+          el.authPass.value = "";
+          showAuth(false);
+          render();
+        } catch (e) {
+          el.authErr.textContent = "Błąd połączenia z serwerem";
+        } finally {
+          el.authSubmit.disabled = false;
+        }
+      };
 
-      if (userInfo.role === "owner") {
-        limitTxt.textContent = userInfo.used + " / ∞";
-        limitBar.style.width = "100%";
-      } else {
-        limitTxt.textContent = userInfo.used + " / " + userInfo.limit;
-        limitBar.style.width = Math.min(100, (userInfo.used / userInfo.limit) * 100) + "%";
-      }
+      el.form.onsubmit = async function (e) {
+        e.preventDefault();
+        if (!state.token) {
+          showAuth(true);
+          return;
+        }
+        var text = el.prompt.value.trim();
+        if (!text) return;
 
-      chatList.innerHTML = "";
-      chats.forEach(c => {
-        const row = document.createElement("div");
-        row.className = "chat-row";
+        var active = null;
+        for (var i = 0; i < state.chats.length; i++) {
+          if (state.chats[i].id === state.activeId) {
+            active = state.chats[i];
+            break;
+          }
+        }
 
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chat-item" + (c.id === activeId ? " active" : "");
-        b.textContent = c.title || "Czat";
-        b.addEventListener("click", () => {
-          activeId = c.id;
-          renderAll();
-          openMenu(false);
-        });
+        if (!active) {
+          active = { id: "temp_" + Date.now(), title: text.slice(0, 24), msgs: [] };
+          state.chats.unshift(active);
+          state.activeId = active.id;
+        }
 
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "chat-del";
-        del.textContent = "✕";
-        del.title = "Usuń czat";
-        del.addEventListener("click", (e) => {
-          e.stopPropagation();
-          deleteChat(c.id);
-        });
+        var isTemp = String(active.id).indexOf("temp_") === 0;
+        active.msgs.push({ role: "user", text: text });
+        render();
 
-        row.appendChild(b);
-        row.appendChild(del);
-        chatList.appendChild(row);
-      });
-
-      chat.innerHTML = "";
-      const active = chats.find(c => c.id === activeId);
-      if (!active || !Array.isArray(active.msgs) || active.msgs.length === 0) {
-        welcome.style.display = "flex";
-      } else {
-        welcome.style.display = "none";
-        active.msgs.forEach(m => {
-          const d = document.createElement("div");
-          d.className = "msg " + m.role;
-          d.textContent = m.text;
-          chat.appendChild(d);
-        });
-        chat.scrollTop = chat.scrollHeight;
-      }
-    }
-
-    const phrases = [
-      "przepis na obiad...",
-      "kod w Pythonie...",
-      "pomoc z Linuxem...",
-      "pomysł na projekt..."
-    ];
-    let pi = 0, ci = 0, del = false;
-    function typeLoop() {
-      if (welcome.style.display !== "none") {
-        const cur = phrases[pi];
-        tw.textContent = del ? cur.slice(0, --ci) : cur.slice(0, ++ci);
-        if (!del && ci === cur.length) { del = true; return setTimeout(typeLoop, 1400); }
-        if (del && ci === 0) { del = false; pi = (pi + 1) % phrases.length; return setTimeout(typeLoop, 300); }
-      }
-      setTimeout(typeLoop, del ? 35 : 65);
-    }
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!token) {
-        authModal.classList.add("open");
-        return;
-      }
-      const text = input.value.trim();
-      if (!text) return;
-
-      let active = chats.find(c => c.id === activeId);
-      if (!active) {
-        active = { id: "temp_" + Date.now(), title: text.slice(0, 24), msgs: [] };
-        chats.unshift(active);
-        activeId = active.id;
-      }
-      const isTemp = String(active.id).startsWith("temp_");
-      active.msgs.push({ role: "user", text });
-      renderAll();
-
-      input.value = "";
-      sendBtn.disabled = true;
-
-      const wait = document.createElement("div");
-      wait.className = "msg ai";
-      wait.textContent = "AI myśli...";
-      chat.appendChild(wait);
-      chat.scrollTop = chat.scrollHeight;
-
-      try {
-        const res = await fetch(API_BASE + "/chat", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + token
-          },
-          body: JSON.stringify({
-            prompt: text,
-            chat_id: isTemp ? null : active.id
-  
+        el.prompt.value = "";
+        el.send

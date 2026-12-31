@@ -11,90 +11,208 @@
 
     body {
       background: #000000;
-      font-family: 'Courier New', monospace;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Courier New', monospace;
       margin: 0;
-      padding: 15px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
       height: 100vh;
+      overflow: hidden;
     }
 
-    /* Wspólny efekt „wyciętych” napisów z gradientem #ffff66 -> #c603fc */
+    /* Wspólny efekt „wyciętych” napisów z gradientem #66ffff -> #c603fc */
     .cutout {
-      background: linear-gradient(135deg, #ffff66, #c603fc);
+      background: linear-gradient(135deg, #66ffff, #c603fc);
       background-attachment: fixed;
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
 
-    h1 {
-      font-size: 1.3rem;
-      font-weight: 900;
-      border-bottom: 1px dotted #c603fc;
-      padding-bottom: 8px;
-      margin: 0 0 12px 0;
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      background: rgba(15, 15, 20, 0.8);
+      border: 1px solid rgba(102, 255, 255, 0.25);
+      box-shadow: 0 0 20px rgba(102, 255, 255, 0.12), 0 0 40px rgba(198, 3, 252, 0.12);
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: 0.5px;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #66ffff;
+      box-shadow: 0 0 10px #66ffff, 0 0 20px #c603fc;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    /* Główny kontener z nowoczesnym świecącym borderem */
+    #chat-container {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 20px;
+      background: rgba(10, 10, 14, 0.9);
+      border: 1px solid rgba(198, 3, 252, 0.35);
+      box-shadow:
+        0 0 25px rgba(102, 255, 255, 0.1),
+        0 0 50px rgba(198, 3, 252, 0.12),
+        inset 0 0 20px rgba(102, 255, 255, 0.04);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    /* Ekran startowy z animacją pisania i mazania */
+    #welcome {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      pointer-events: none;
+    }
+
+    #welcome .label {
+      font-size: 0.9rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 12px;
+    }
+
+    #typewriter {
+      font-size: 1.6rem;
+      font-weight: 800;
+      min-height: 2.2rem;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.4em;
+      background: linear-gradient(180deg, #66ffff, #c603fc);
+      vertical-align: middle;
+      margin-left: 4px;
+      box-shadow: 0 0 8px #66ffff;
+      animation: blink 0.8s step-end infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
     }
 
     #chat {
       flex: 1;
       overflow-y: auto;
-      border: 1px dotted #ffff66;
-      padding: 12px;
-      margin-bottom: 12px;
+      padding: 16px;
       white-space: pre-wrap;
-      background: #000000;
     }
 
     .msg {
       margin: 10px 0;
-      line-height: 1.4;
-      font-weight: bold;
+      padding: 10px 14px;
+      border-radius: 14px;
+      line-height: 1.5;
+      font-size: 0.98rem;
+      max-width: 88%;
+      word-wrap: break-word;
     }
 
     .msg-user {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       color: #ffffff;
+      margin-left: auto;
+    }
+
+    .msg-ai {
+      background: rgba(102, 255, 255, 0.05);
+      border: 1px solid rgba(102, 255, 255, 0.25);
+      box-shadow: 0 0 15px rgba(198, 3, 252, 0.1);
+      font-weight: 600;
     }
 
     .msg-err {
-      color: #ff5555;
+      color: #ff6b6b;
+      background: rgba(255, 85, 85, 0.1);
+      border: 1px solid rgba(255, 85, 85, 0.35);
     }
 
+    /* Dolny pasek z inputem i świecącym borderem */
     form {
       display: flex;
-      gap: 8px;
+      gap: 10px;
+      align-items: center;
     }
 
     .input-wrap {
       flex: 1;
-      padding: 1px;
-      background: linear-gradient(135deg, #ffff66, #c603fc);
+      position: relative;
+      border-radius: 16px;
+      padding: 1.5px;
+      background: linear-gradient(135deg, #66ffff, #c603fc);
+      box-shadow: 0 0 18px rgba(102, 255, 255, 0.25), 0 0 30px rgba(198, 3, 252, 0.2);
+      transition: box-shadow 0.25s ease;
+    }
+
+    .input-wrap:focus-within {
+      box-shadow: 0 0 24px rgba(102, 255, 255, 0.5), 0 0 40px rgba(198, 3, 252, 0.4);
     }
 
     input {
       width: 100%;
-      background: #000000;
+      background: #08080c;
       color: #ffffff;
       border: none;
-      padding: 10px 12px;
+      border-radius: 14.5px;
+      padding: 12px 16px;
       font-family: inherit;
       font-size: 1rem;
       outline: none;
     }
 
     input::placeholder {
-      color: #777777;
+      color: #666677;
     }
 
     button {
-      background: linear-gradient(135deg, #ffff66, #c603fc);
+      background: linear-gradient(135deg, #66ffff, #c603fc);
       color: #000000;
       border: none;
-      padding: 10px 20px;
+      border-radius: 16px;
+      padding: 13px 22px;
       font-family: inherit;
       font-weight: 900;
-      font-size: 1rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
       cursor: pointer;
+      box-shadow: 0 0 18px rgba(102, 255, 255, 0.35), 0 0 28px rgba(198, 3, 252, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
     }
 
     button:disabled {
@@ -104,8 +222,21 @@
   </style>
 </head>
 <body>
-  <h1 class="cutout">&gt;_ AntekTECH AI [qwen2.5-coder:3b]</h1>
-  <div id="chat"></div>
+  <header>
+    <h1 class="cutout">AntekTECH AI // qwen2.5-coder:3b</h1>
+    <div class="status-dot" title="Online"></div>
+  </header>
+
+  <div id="chat-container">
+    <div id="welcome">
+      <div class="label">Zapytaj mnie o</div>
+      <div>
+        <span id="typewriter" class="cutout"></span><span class="cursor"></span>
+      </div>
+    </div>
+    <div id="chat"></div>
+  </div>
+
   <form id="form">
     <div class="input-wrap">
       <input id="prompt" type="text" placeholder="Napisz coś..." autocomplete="off" required />
@@ -116,9 +247,53 @@
   <script>
     const API_URL = "https://beton.tech2137-a.workers.dev/chat";
     const chat = document.getElementById("chat");
+    const welcome = document.getElementById("welcome");
+    const typewriterEl = document.getElementById("typewriter");
     const form = document.getElementById("form");
     const input = document.getElementById("prompt");
     const btn = document.getElementById("send");
+
+    // Teksty, które się same piszą i mażą przed pierwszą wiadomością
+    const phrases = [
+      "przepis na szybki obiad...",
+      "kod w Pythonie lub C++...",
+      "pomoc z Linuxem i Termuxem...",
+      "szalony pomysł na projekt...",
+      "wyjaśnienie błędu w skrypcie..."
+    ];
+
+    let phraseIndex = 0;
+    let charIndex = 0;
+    let isDeleting = false;
+    let typewriterActive = true;
+
+    function tickTypewriter() {
+      if (!typewriterActive) return;
+      const current = phrases[phraseIndex];
+
+      if (!isDeleting) {
+        typewriterEl.textContent = current.substring(0, charIndex + 1);
+        charIndex++;
+        if (charIndex === current.length) {
+          isDeleting = true;
+          setTimeout(tickTypewriter, 1600); // pauza po napisaniu
+          return;
+        }
+        setTimeout(tickTypewriter, 65);
+      } else {
+        typewriterEl.textContent = current.substring(0, charIndex - 1);
+        charIndex--;
+        if (charIndex === 0) {
+          isDeleting = false;
+          phraseIndex = (phraseIndex + 1) % phrases.length;
+          setTimeout(tickTypewriter, 350); // krótka pauza przed następnym
+          return;
+        }
+        setTimeout(tickTypewriter, 35); // szybsze mazanie
+      }
+    }
+
+    tickTypewriter();
 
     function addMsg(text, cls) {
       const div = document.createElement("div");
@@ -134,11 +309,17 @@
       const text = input.value.trim();
       if (!text) return;
 
-      addMsg("> Ty: " + text, "msg-user");
+      // Ukryj animację startową po pierwszej wiadomości
+      if (typewriterActive) {
+        typewriterActive = false;
+        welcome.style.display = "none";
+      }
+
+      addMsg(text, "msg-user");
       input.value = "";
       btn.disabled = true;
 
-      const loading = addMsg("> AI myśli...", "cutout");
+      const loading = addMsg("AI myśli...", "msg-ai cutout");
 
       try {
         const res = await fetch(API_URL, {
@@ -148,14 +329,14 @@
         });
         const data = await res.json();
         if (data.response) {
-          loading.textContent = "> AI: " + data.response;
+          loading.textContent = data.response;
         } else {
           loading.className = "msg msg-err";
-          loading.textContent = "> Błąd: " + (data.error || "Brak odpowiedzi");
+          loading.textContent = "Błąd: " + (data.error || "Brak odpowiedzi");
         }
       } catch (err) {
         loading.className = "msg msg-err";
-        loading.textContent = "> Błąd połączenia: " + err.message;
+        loading.textContent = "Błąd połączenia: " + err.message;
       } finally {
         btn.disabled = false;
         input.focus();

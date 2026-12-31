@@ -36,9 +36,9 @@
       padding: 10px 16px;
       margin-bottom: 14px;
       border-radius: 16px;
-      background: rgba(15, 15, 20, 0.8);
+      background: rgba(15, 15, 20, 0.85);
       border: 1px solid rgba(102, 255, 255, 0.25);
-      box-shadow: 0 0 20px rgba(102, 255, 255, 0.12), 0 0 40px rgba(198, 3, 252, 0.12);
+      box-shadow: 0 0 20px rgba(102, 255, 255, 0.15), 0 0 40px rgba(198, 3, 252, 0.15);
     }
 
     header h1 {
@@ -72,8 +72,8 @@
       background: rgba(10, 10, 14, 0.9);
       border: 1px solid rgba(198, 3, 252, 0.35);
       box-shadow:
-        0 0 25px rgba(102, 255, 255, 0.1),
-        0 0 50px rgba(198, 3, 252, 0.12),
+        0 0 25px rgba(102, 255, 255, 0.12),
+        0 0 50px rgba(198, 3, 252, 0.14),
         inset 0 0 20px rgba(102, 255, 255, 0.04);
       margin-bottom: 14px;
       overflow: hidden;
@@ -149,7 +149,7 @@
     .msg-ai {
       background: rgba(102, 255, 255, 0.05);
       border: 1px solid rgba(102, 255, 255, 0.25);
-      box-shadow: 0 0 15px rgba(198, 3, 252, 0.1);
+      box-shadow: 0 0 15px rgba(198, 3, 252, 0.12);
       font-weight: 600;
     }
 
@@ -253,7 +253,6 @@
     const input = document.getElementById("prompt");
     const btn = document.getElementById("send");
 
-    // Teksty, które się same piszą i mażą przed pierwszą wiadomością
     const phrases = [
       "przepis na szybki obiad...",
       "kod w Pythonie lub C++...",
@@ -276,7 +275,7 @@
         charIndex++;
         if (charIndex === current.length) {
           isDeleting = true;
-          setTimeout(tickTypewriter, 1600); // pauza po napisaniu
+          setTimeout(tickTypewriter, 1600);
           return;
         }
         setTimeout(tickTypewriter, 65);
@@ -286,10 +285,10 @@
         if (charIndex === 0) {
           isDeleting = false;
           phraseIndex = (phraseIndex + 1) % phrases.length;
-          setTimeout(tickTypewriter, 350); // krótka pauza przed następnym
+          setTimeout(tickTypewriter, 350);
           return;
         }
-        setTimeout(tickTypewriter, 35); // szybsze mazanie
+        setTimeout(tickTypewriter, 35);
       }
     }
 
@@ -309,7 +308,6 @@
       const text = input.value.trim();
       if (!text) return;
 
-      // Ukryj animację startową po pierwszej wiadomości
       if (typewriterActive) {
         typewriterActive = false;
         welcome.style.display = "none";

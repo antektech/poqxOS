@@ -26,7 +26,6 @@
       font-weight: 800;
     }
 
-    /* Nagłówek */
     header {
       display: flex;
       align-items: center;
@@ -38,6 +37,8 @@
       border: 1px solid rgba(102, 255, 255, 0.3);
       box-shadow: 0 0 18px rgba(102, 255, 255, 0.15), 0 0 32px rgba(198, 3, 252, 0.15);
       flex-shrink: 0;
+      position: relative;
+      z-index: 10;
     }
 
     #menu-btn {
@@ -64,7 +65,6 @@
       box-shadow: 0 0 10px #66ffff, 0 0 18px #c603fc;
     }
 
-    /* Wysuwany panel boczny */
     #overlay {
       display: none;
       position: fixed;
@@ -218,7 +218,6 @@
       cursor: pointer;
     }
 
-    /* Okno czatu */
     #box {
       flex: 1;
       min-height: 0;
@@ -297,7 +296,6 @@
       color: #ff8888 !important;
     }
 
-    /* Dolny pasek */
     form#form {
       display: flex;
       gap: 10px;
@@ -335,7 +333,6 @@
     }
     #send:disabled { opacity: 0.5; }
 
-    /* Modal logowania / rejestracji */
     #auth-modal {
       position: fixed;
       inset: 0;
@@ -463,6 +460,10 @@
 
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
+    const menuBtn = document.getElementById("menu-btn");
+    const closeBtn = document.getElementById("close-btn");
+    const newChatBtn = document.getElementById("new-chat");
+    const logoutBtn = document.getElementById("logout-btn");
     const chatList = document.getElementById("chat-list");
     const limitTxt = document.getElementById("limit-txt");
     const limitBar = document.getElementById("limit-bar");
@@ -484,11 +485,8 @@
     const authToggle = document.getElementById("auth-toggle");
 
     let isRegisterMode = false;
-    // W localStorage trzymamy WYŁĄCZNIE token sesji
     let token = localStorage.getItem("antek_token") || "";
     let userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
-
-    // Czaty żyją tylko w pamięci RAM i są synchronizowane z serwerem
     let chats = [];
     let activeId = null;
 
@@ -497,17 +495,17 @@
       overlay.classList.toggle("open", open);
     }
 
-    document.getElementById("menu-btn").onclick = () => openMenu(true);
-    document.getElementById("close-btn").onclick = () => openMenu(false);
-    overlay.onclick = () => openMenu(false);
+    menuBtn.addEventListener("click", () => openMenu(true));
+    closeBtn.addEventListener("click", () => openMenu(false));
+    overlay.addEventListener("click", () => openMenu(false));
 
-    document.getElementById("new-chat").onclick = () => {
+    newChatBtn.addEventListener("click", () => {
       activeId = null;
       renderAll();
       openMenu(false);
-    };
+    });
 
-    document.getElementById("logout-btn").onclick = () => {
+    logoutBtn.addEventListener("click", () => {
       token = "";
       localStorage.removeItem("antek_token");
       userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
@@ -516,17 +514,17 @@
       openMenu(false);
       authModal.classList.add("open");
       renderAll();
-    };
+    });
 
-    authToggle.onclick = () => {
+    authToggle.addEventListener("click", () => {
       isRegisterMode = !isRegisterMode;
       authTitle.textContent = isRegisterMode ? "Rejestracja" : "Logowanie";
       authSubmit.textContent = isRegisterMode ? "Zarejestruj się" : "Zaloguj się";
       authToggle.textContent = isRegisterMode ? "Masz już konto? Zaloguj się" : "Nie masz konta? Zarejestruj się";
       authErr.textContent = "";
-    };
+    });
 
-    authSubmit.onclick = async () => {
+    authSubmit.addEventListener("click", async () => {
       const username = authUser.value.trim();
       const password = authPass.value.trim();
       authErr.textContent = "";
@@ -554,7 +552,7 @@
           used: data.used || 0,
           limit: data.limit || 20
         };
-        chats = data.chats || [];
+        chats = Array.isArray(data.chats) ? data.chats : [];
         activeId = chats.length > 0 ? chats[0].id : null;
         authModal.classList.remove("open");
         authPass.value = "";
@@ -562,7 +560,7 @@
       } catch (e) {
         authErr.textContent = "Błąd połączenia z serwerem";
       }
-    };
+    });
 
     async function deleteChat(chatId) {
       if (!token) return;
@@ -607,7 +605,7 @@
           used: data.used || 0,
           limit: data.limit || 20
         };
-        chats = data.chats || [];
+        chats = Array.isArray(data.chats) ? data.chats : [];
         activeId = chats.length > 0 ? chats[0].id : null;
         renderAll();
       } catch (e) {
@@ -643,22 +641,22 @@
         const b = document.createElement("button");
         b.type = "button";
         b.className = "chat-item" + (c.id === activeId ? " active" : "");
-        b.textContent = c.title;
-        b.onclick = () => {
+        b.textContent = c.title || "Czat";
+        b.addEventListener("click", () => {
           activeId = c.id;
           renderAll();
           openMenu(false);
-        };
+        });
 
         const del = document.createElement("button");
         del.type = "button";
         del.className = "chat-del";
         del.textContent = "✕";
         del.title = "Usuń czat";
-        del.onclick = (e) => {
+        del.addEventListener("click", (e) => {
           e.stopPropagation();
           deleteChat(c.id);
-        };
+        });
 
         row.appendChild(b);
         row.appendChild(del);
@@ -667,7 +665,7 @@
 
       chat.innerHTML = "";
       const active = chats.find(c => c.id === activeId);
-      if (!active || !active.msgs || active.msgs.length === 0) {
+      if (!active || !Array.isArray(active.msgs) || active.msgs.length === 0) {
         welcome.style.display = "flex";
       } else {
         welcome.style.display = "none";
@@ -698,10 +696,6 @@
       setTimeout(typeLoop, del ? 35 : 65);
     }
 
-    renderAll();
-    typeLoop();
-    checkSession();
-
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (!token) {
@@ -711,14 +705,13 @@
       const text = input.value.trim();
       if (!text) return;
 
-      // Tymczasowo pokazujemy wiadomość użytkownika w UI
       let active = chats.find(c => c.id === activeId);
       if (!active) {
         active = { id: "temp_" + Date.now(), title: text.slice(0, 24), msgs: [] };
         chats.unshift(active);
         activeId = active.id;
       }
-      const isTemp = active.id.startsWith("temp_");
+      const isTemp = String(active.id).startsWith("temp_");
       active.msgs.push({ role: "user", text });
       renderAll();
 
@@ -741,6 +734,4 @@
           body: JSON.stringify({
             prompt: text,
             chat_id: isTemp ? null : active.id
-          })
-        });
-        const data =
+  

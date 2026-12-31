@@ -22,7 +22,8 @@
       background: linear-gradient(90deg, #66ffff, #c603fc);
       -webkit-background-clip: text;
       background-clip: text;
-      color: transparent;
+      color: transparent !important;
+      font-weight: 800;
     }
 
     /* Nagłówek */
@@ -77,7 +78,7 @@
       position: fixed;
       top: 0; left: 0; bottom: 0;
       width: 270px;
-      max-width: 80vw;
+      max-width: 82vw;
       background: #0c0c12;
       border-right: 1px solid #c603fc;
       padding: 16px;
@@ -171,13 +172,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 4px;
+      margin-top: 6px;
+      gap: 8px;
     }
 
-    #acc-btn {
+    #role-badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
       background: #222;
-      color: #66ffff;
-      border: 1px solid #66ffff;
+      color: #aaa;
+      margin-left: 4px;
+    }
+
+    #logout-btn {
+      background: #222;
+      color: #ff6b6b;
+      border: 1px solid #ff6b6b;
       border-radius: 8px;
       padding: 4px 8px;
       font-size: 0.78rem;
@@ -264,7 +275,7 @@
     }
 
     /* Dolny pasek */
-    form {
+    form#form {
       display: flex;
       gap: 10px;
       flex-shrink: 0;
@@ -300,6 +311,68 @@
       cursor: pointer;
     }
     #send:disabled { opacity: 0.5; }
+
+    /* Modal logowania / rejestracji */
+    #auth-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    #auth-modal.open { display: flex; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 360px;
+      background: #0d0d14;
+      border: 1px solid rgba(198, 3, 252, 0.5);
+      box-shadow: 0 0 30px rgba(102, 255, 255, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-card h2 { font-size: 1.3rem; text-align: center; }
+
+    .auth-input {
+      background: #08080c;
+      border: 1px solid rgba(102, 255, 255, 0.35);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #fff;
+      font-size: 1rem;
+    }
+
+    .auth-btn {
+      background: linear-gradient(135deg, #66ffff, #c603fc);
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-weight: 900;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .auth-switch {
+      text-align: center;
+      font-size: 0.88rem;
+      color: #aaa;
+      cursor: pointer;
+    }
+
+    #auth-err {
+      color: #ff6b6b;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 1.1em;
+    }
   </style>
 </head>
 <body>
@@ -321,11 +394,25 @@
     <div class="sb-box">
       <div class="sb-label">Konto</div>
       <div class="acc-row">
-        <span id="acc-name">Gość</span>
-        <button id="acc-btn" type="button">Zmień</button>
+        <div>
+          <span id="acc-name">Gość</span>
+          <span id="role-badge">user</span>
+        </div>
+        <button id="logout-btn" type="button">Wyloguj</button>
       </div>
     </div>
   </aside>
+
+  <div id="auth-modal">
+    <div class="auth-card">
+      <h2 id="auth-title" class="grad-text">Logowanie</h2>
+      <input id="auth-user" class="auth-input" type="text" placeholder="Nick (min. 3 znaki)" autocomplete="username" />
+      <input id="auth-pass" class="auth-input" type="password" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password" />
+      <div id="auth-err"></div>
+      <button id="auth-submit" class="auth-btn" type="button">Zaloguj się</button>
+      <div id="auth-toggle" class="auth-switch">Nie masz konta? Zarejestruj się</div>
+    </div>
+  </div>
 
   <header>
     <button id="menu-btn" type="button">☰</button>
@@ -349,8 +436,7 @@
   </form>
 
   <script>
-    const API_URL = "https://beton.tech2137-a.workers.dev/chat";
-    const LIMIT = 20;
+    const API_BASE = "https://beton.tech2137-a.workers.dev";
 
     const sidebar = document.getElementById("sidebar");
     const overlay = document.getElementById("overlay");
@@ -358,6 +444,7 @@
     const limitTxt = document.getElementById("limit-txt");
     const limitBar = document.getElementById("limit-bar");
     const accName = document.getElementById("acc-name");
+    const roleBadge = document.getElementById("role-badge");
     const chat = document.getElementById("chat");
     const welcome = document.getElementById("welcome");
     const tw = document.getElementById("tw");
@@ -365,21 +452,24 @@
     const input = document.getElementById("prompt");
     const sendBtn = document.getElementById("send");
 
-    let state = JSON.parse(localStorage.getItem("antek_ai_v2") || "null") || {
-      account: "Gość",
-      date: new Date().toDateString(),
-      used: 0,
-      chats: [],
-      activeId: null
-    };
+    const authModal = document.getElementById("auth-modal");
+    const authTitle = document.getElementById("auth-title");
+    const authUser = document.getElementById("auth-user");
+    const authPass = document.getElementById("auth-pass");
+    const authErr = document.getElementById("auth-err");
+    const authSubmit = document.getElementById("auth-submit");
+    const authToggle = document.getElementById("auth-toggle");
 
-    if (state.date !== new Date().toDateString()) {
-      state.date = new Date().toDateString();
-      state.used = 0;
-    }
+    let isRegisterMode = false;
+    let token = localStorage.getItem("antek_token") || "";
+    let userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
 
-    function save() {
-      localStorage.setItem("antek_ai_v2", JSON.stringify(state));
+    let chats = JSON.parse(localStorage.getItem("antek_chats_v3") || "[]");
+    let activeId = localStorage.getItem("antek_active_chat") || null;
+
+    function saveChats() {
+      localStorage.setItem("antek_chats_v3", JSON.stringify(chats));
+      if (activeId) localStorage.setItem("antek_active_chat", activeId);
     }
 
     function openMenu(open) {
@@ -392,35 +482,118 @@
     overlay.onclick = () => openMenu(false);
 
     document.getElementById("new-chat").onclick = () => {
-      state.activeId = null;
-      save();
+      activeId = null;
+      localStorage.removeItem("antek_active_chat");
       renderAll();
       openMenu(false);
     };
 
-    document.getElementById("acc-btn").onclick = () => {
-      const n = prompt("Nazwa konta:", state.account);
-      if (n && n.trim()) {
-        state.account = n.trim();
-        save();
+    document.getElementById("logout-btn").onclick = () => {
+      token = "";
+      localStorage.removeItem("antek_token");
+      userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
+      openMenu(false);
+      authModal.classList.add("open");
+      renderAll();
+    };
+
+    authToggle.onclick = () => {
+      isRegisterMode = !isRegisterMode;
+      authTitle.textContent = isRegisterMode ? "Rejestracja" : "Logowanie";
+      authSubmit.textContent = isRegisterMode ? "Zarejestruj się" : "Zaloguj się";
+      authToggle.textContent = isRegisterMode ? "Masz już konto? Zaloguj się" : "Nie masz konta? Zarejestruj się";
+      authErr.textContent = "";
+    };
+
+    authSubmit.onclick = async () => {
+      const username = authUser.value.trim();
+      const password = authPass.value.trim();
+      authErr.textContent = "";
+      if (username.length < 3 || password.length < 4) {
+        authErr.textContent = "Nick min. 3 znaki, hasło min. 4 znaki";
+        return;
+      }
+      const endpoint = isRegisterMode ? "/register" : "/login";
+      try {
+        const res = await fetch(API_BASE + endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          authErr.textContent = data.error || "Błąd logowania";
+          return;
+        }
+        token = data.token;
+        localStorage.setItem("antek_token", token);
+        userInfo = {
+          username: data.username,
+          role: data.role || "user",
+          used: data.used || 0,
+          limit: data.limit || 20
+        };
+        authModal.classList.remove("open");
+        authPass.value = "";
         renderAll();
+      } catch (e) {
+        authErr.textContent = "Błąd połączenia z serwerem";
       }
     };
 
+    async function checkSession() {
+      if (!token) {
+        authModal.classList.add("open");
+        return;
+      }
+      try {
+        const res = await fetch(API_BASE + "/me", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        if (!res.ok) {
+          token = "";
+          localStorage.removeItem("antek_token");
+          authModal.classList.add("open");
+          return;
+        }
+        const data = await res.json();
+        userInfo = data;
+        renderAll();
+      } catch (e) {
+        console.log("Nie udało się sprawdzić sesji:", e);
+      }
+    }
+
     function renderAll() {
-      accName.textContent = state.account;
-      limitTxt.textContent = state.used + " / " + LIMIT;
-      limitBar.style.width = Math.min(100, (state.used / LIMIT) * 100) + "%";
+      accName.textContent = userInfo.username;
+      roleBadge.textContent = userInfo.role;
+
+      // Gradient #66ffff -> #c603fc na nickach dla multios_plus i owner
+      if (userInfo.role === "owner" || userInfo.role === "multios_plus") {
+        accName.classList.add("grad-text");
+        roleBadge.classList.add("grad-text");
+      } else {
+        accName.classList.remove("grad-text");
+        roleBadge.classList.remove("grad-text");
+      }
+
+      if (userInfo.role === "owner") {
+        limitTxt.textContent = userInfo.used + " / ∞";
+        limitBar.style.width = "100%";
+      } else {
+        limitTxt.textContent = userInfo.used + " / " + userInfo.limit;
+        limitBar.style.width = Math.min(100, (userInfo.used / userInfo.limit) * 100) + "%";
+      }
 
       chatList.innerHTML = "";
-      state.chats.forEach(c => {
+      chats.forEach(c => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "chat-item" + (c.id === state.activeId ? " active" : "");
+        b.className = "chat-item" + (c.id === activeId ? " active" : "");
         b.textContent = c.title;
         b.onclick = () => {
-          state.activeId = c.id;
-          save();
+          activeId = c.id;
+          saveChats();
           renderAll();
           openMenu(false);
         };
@@ -428,7 +601,7 @@
       });
 
       chat.innerHTML = "";
-      const active = state.chats.find(c => c.id === state.activeId);
+      const active = chats.find(c => c.id === activeId);
       if (!active || active.msgs.length === 0) {
         welcome.style.display = "flex";
       } else {
@@ -443,7 +616,6 @@
       }
     }
 
-    // Animacja pisania i mazania
     const phrases = [
       "przepis na obiad...",
       "kod w Pythonie...",
@@ -463,23 +635,26 @@
 
     renderAll();
     typeLoop();
+    checkSession();
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!token) {
+        authModal.classList.add("open");
+        return;
+      }
       const text = input.value.trim();
       if (!text) return;
-      if (state.used >= LIMIT) return alert("Koniec limitu na dziś!");
 
-      let active = state.chats.find(c => c.id === state.activeId);
+      let active = chats.find(c => c.id === activeId);
       if (!active) {
         active = { id: Date.now().toString(), title: text.slice(0, 24), msgs: [] };
-        state.chats.unshift(active);
-        state.activeId = active.id;
+        chats.unshift(active);
+        activeId = active.id;
       }
 
       active.msgs.push({ role: "user", text });
-      state.used++;
-      save();
+      saveChats();
       renderAll();
 
       input.value = "";
@@ -492,12 +667,24 @@
       chat.scrollTop = chat.scrollHeight;
 
       try {
-        const res = await fetch(API_URL, {
+        const res = await fetch(API_BASE + "/chat", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
           body: JSON.stringify({ prompt: text })
         });
         const data = await res.json();
+        if (res.status === 401) {
+          token = "";
+          localStorage.removeItem("antek_token");
+          authModal.classList.add("open");
+        }
+        if (data.used !== undefined) userInfo.used = data.used;
+        if (data.limit !== undefined) userInfo.limit = data.limit;
+        if (data.role) userInfo.role = data.role;
+
         active.msgs.push({
           role: data.response ? "ai" : "err",
           text: data.response || ("Błąd: " + (data.error || "Brak odpowiedzi"))
@@ -505,7 +692,7 @@
       } catch (err) {
         active.msgs.push({ role: "err", text: "Błąd połączenia: " + err.message });
       } finally {
-        save();
+        saveChats();
         renderAll();
         sendBtn.disabled = false;
         input.focus();

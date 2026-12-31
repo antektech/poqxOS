@@ -133,7 +133,15 @@
       gap: 6px;
     }
 
+    .chat-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     .chat-item {
+      flex: 1;
+      min-width: 0;
       background: #151520;
       color: #fff;
       border: 1px solid #2a2a3a;
@@ -146,6 +154,21 @@
       text-overflow: ellipsis;
     }
     .chat-item.active { border-color: #66ffff; }
+
+    .chat-del {
+      background: #1a1a24;
+      color: #ff6b6b;
+      border: 1px solid #3a2222;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-del:hover {
+      background: #2a1010;
+      border-color: #ff6b6b;
+    }
 
     .sb-box {
       background: #14141d;
@@ -461,16 +484,13 @@
     const authToggle = document.getElementById("auth-toggle");
 
     let isRegisterMode = false;
+    // W localStorage trzymamy WYŁĄCZNIE token sesji
     let token = localStorage.getItem("antek_token") || "";
     let userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
 
-    let chats = JSON.parse(localStorage.getItem("antek_chats_v3") || "[]");
-    let activeId = localStorage.getItem("antek_active_chat") || null;
-
-    function saveChats() {
-      localStorage.setItem("antek_chats_v3", JSON.stringify(chats));
-      if (activeId) localStorage.setItem("antek_active_chat", activeId);
-    }
+    // Czaty żyją tylko w pamięci RAM i są synchronizowane z serwerem
+    let chats = [];
+    let activeId = null;
 
     function openMenu(open) {
       sidebar.classList.toggle("open", open);
@@ -483,7 +503,6 @@
 
     document.getElementById("new-chat").onclick = () => {
       activeId = null;
-      localStorage.removeItem("antek_active_chat");
       renderAll();
       openMenu(false);
     };
@@ -492,6 +511,8 @@
       token = "";
       localStorage.removeItem("antek_token");
       userInfo = { username: "Gość", role: "user", used: 0, limit: 20 };
+      chats = [];
+      activeId = null;
       openMenu(false);
       authModal.classList.add("open");
       renderAll();
@@ -533,6 +554,8 @@
           used: data.used || 0,
           limit: data.limit || 20
         };
+        chats = data.chats || [];
+        activeId = chats.length > 0 ? chats[0].id : null;
         authModal.classList.remove("open");
         authPass.value = "";
         renderAll();
@@ -540,6 +563,24 @@
         authErr.textContent = "Błąd połączenia z serwerem";
       }
     };
+
+    async function deleteChat(chatId) {
+      if (!token) return;
+      try {
+        const res = await fetch(API_BASE + "/chats/" + encodeURIComponent(chatId), {
+          method: "DELETE",
+          headers: { "Authorization": "Bearer " + token }
+        });
+        if (!res.ok) return;
+        chats = chats.filter(c => c.id !== chatId);
+        if (activeId === chatId) {
+          activeId = chats.length > 0 ? chats[0].id : null;
+        }
+        renderAll();
+      } catch (e) {
+        console.log("Błąd usuwania czatu:", e);
+      }
+    }
 
     async function checkSession() {
       if (!token) {
@@ -553,11 +594,21 @@
         if (!res.ok) {
           token = "";
           localStorage.removeItem("antek_token");
+          chats = [];
+          activeId = null;
           authModal.classList.add("open");
+          renderAll();
           return;
         }
         const data = await res.json();
-        userInfo = data;
+        userInfo = {
+          username: data.username,
+          role: data.role || "user",
+          used: data.used || 0,
+          limit: data.limit || 20
+        };
+        chats = data.chats || [];
+        activeId = chats.length > 0 ? chats[0].id : null;
         renderAll();
       } catch (e) {
         console.log("Nie udało się sprawdzić sesji:", e);
@@ -568,7 +619,6 @@
       accName.textContent = userInfo.username;
       roleBadge.textContent = userInfo.role;
 
-      // Gradient #66ffff -> #c603fc na nickach dla multios_plus i owner
       if (userInfo.role === "owner" || userInfo.role === "multios_plus") {
         accName.classList.add("grad-text");
         roleBadge.classList.add("grad-text");
@@ -587,22 +637,37 @@
 
       chatList.innerHTML = "";
       chats.forEach(c => {
+        const row = document.createElement("div");
+        row.className = "chat-row";
+
         const b = document.createElement("button");
         b.type = "button";
         b.className = "chat-item" + (c.id === activeId ? " active" : "");
         b.textContent = c.title;
         b.onclick = () => {
           activeId = c.id;
-          saveChats();
           renderAll();
           openMenu(false);
         };
-        chatList.appendChild(b);
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "chat-del";
+        del.textContent = "✕";
+        del.title = "Usuń czat";
+        del.onclick = (e) => {
+          e.stopPropagation();
+          deleteChat(c.id);
+        };
+
+        row.appendChild(b);
+        row.appendChild(del);
+        chatList.appendChild(row);
       });
 
       chat.innerHTML = "";
       const active = chats.find(c => c.id === activeId);
-      if (!active || active.msgs.length === 0) {
+      if (!active || !active.msgs || active.msgs.length === 0) {
         welcome.style.display = "flex";
       } else {
         welcome.style.display = "none";
@@ -646,15 +711,15 @@
       const text = input.value.trim();
       if (!text) return;
 
+      // Tymczasowo pokazujemy wiadomość użytkownika w UI
       let active = chats.find(c => c.id === activeId);
       if (!active) {
-        active = { id: Date.now().toString(), title: text.slice(0, 24), msgs: [] };
+        active = { id: "temp_" + Date.now(), title: text.slice(0, 24), msgs: [] };
         chats.unshift(active);
         activeId = active.id;
       }
-
+      const isTemp = active.id.startsWith("temp_");
       active.msgs.push({ role: "user", text });
-      saveChats();
       renderAll();
 
       input.value = "";
@@ -673,31 +738,9 @@
             "Content-Type": "application/json",
             "Authorization": "Bearer " + token
           },
-          body: JSON.stringify({ prompt: text })
+          body: JSON.stringify({
+            prompt: text,
+            chat_id: isTemp ? null : active.id
+          })
         });
-        const data = await res.json();
-        if (res.status === 401) {
-          token = "";
-          localStorage.removeItem("antek_token");
-          authModal.classList.add("open");
-        }
-        if (data.used !== undefined) userInfo.used = data.used;
-        if (data.limit !== undefined) userInfo.limit = data.limit;
-        if (data.role) userInfo.role = data.role;
-
-        active.msgs.push({
-          role: data.response ? "ai" : "err",
-          text: data.response || ("Błąd: " + (data.error || "Brak odpowiedzi"))
-        });
-      } catch (err) {
-        active.msgs.push({ role: "err", text: "Błąd połączenia: " + err.message });
-      } finally {
-        saveChats();
-        renderAll();
-        sendBtn.disabled = false;
-        input.focus();
-      }
-    });
-  </script>
-</body>
-</html>
+        const data =
